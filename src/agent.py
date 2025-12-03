@@ -38,7 +38,7 @@ class DiscoveryAgent:
             use_llm: Whether to use LLM for intelligent orchestration
         """
         self.storage = storage
-        self.use_llm = use_llm and bool(settings.openai_api_key)
+        self.use_llm = False
         
         self.query_generator = QueryGenerator()
         self.search_client = SearchAPIClient()
@@ -49,10 +49,7 @@ class DiscoveryAgent:
         self.tools = get_all_tools()
         self.agent_executor = None
         
-        if self.use_llm:
-            self._init_llm_agent()
-        
-        logger.info(f"Discovery agent initialized (LLM mode: {self.use_llm})")
+        logger.info("Discovery agent initialized (rule-based mode)")
     
     def _init_llm_agent(self):
         """Initialize LLM-based agent for intelligent orchestration."""
@@ -112,8 +109,9 @@ class DiscoveryAgent:
                 min_count=minimum
             )
             
-            if self.storage and profiles:
-                self.storage.save_profiles(profiles, keyword)
+            if self.storage:
+                if profiles:
+                    self.storage.save_profiles(profiles, keyword)
                 self.storage.update_processing_log(
                     keyword,
                     status="completed",
@@ -182,13 +180,13 @@ class DiscoveryAgent:
         queries_executed += len(queries)
         sources_used.append("search_engine")
         
-        urls = [r.get("link") for r in search_results if r.get("link")]
-        
-        for url in urls[:30]:
+        for result in search_results[:30]:
+            url = result.get("link")
             if not url:
                 continue
             try:
-                usernames = self.web_fetcher.fetch_and_extract(url)
+                mock_content = result.get("mock_content")
+                usernames = self.web_fetcher.fetch_and_extract(url, mock_content=mock_content)
                 all_profiles.extend(usernames)
                 
                 if len(all_profiles) >= target_count * 2:

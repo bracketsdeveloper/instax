@@ -1,4 +1,4 @@
-modules = ["python-3.11"]
+modules = ["python-3.11", "postgresql-16"]
 [agent]
 expertMode = true
 integrations = ["python_openai:1.0.0", "python_database:1.0.0", "web_scraper:1.0.0"]
@@ -6,3 +6,26 @@ integrations = ["python_openai:1.0.0", "python_database:1.0.0", "web_scraper:1.0
 [nix]
 channel = "stable-25_05"
 packages = ["glibcLocales", "libxcrypt"]
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Instagram Discovery Agent"
+
+[[workflows.workflow]]
+name = "Instagram Discovery Agent"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python main.py --input keywords.csv --verbose"
+
+[workflows.workflow.metadata]
+outputType = "console"

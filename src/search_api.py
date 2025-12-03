@@ -111,28 +111,66 @@ class SearchAPIClient:
     def _mock_search(self, query: str, num_results: int) -> List[Dict]:
         """
         Return mock search results when API is not available.
-        Useful for testing and development.
+        Returns mock data with embedded Instagram usernames for testing.
         """
         logger.info(f"Using mock search for: {query}")
         
+        keyword_hash = abs(hash(query)) % 1000
+        
         mock_results = [
             {
-                "link": "https://example.com/artists-instagram-list",
+                "link": f"mock://artists-list-{keyword_hash}",
                 "title": f"Top Instagram Artists - {query}",
-                "snippet": f"Discover the best {query} on Instagram. Follow these amazing creators...",
-                "position": 1
+                "snippet": f"Best {query} on Instagram: @artist_{keyword_hash}_one @creator_{keyword_hash}_two instagram.com/performer_{keyword_hash}",
+                "position": 1,
+                "mock_content": f"""
+                    <html><body>
+                    <h1>Top {query} Instagram Profiles</h1>
+                    <p>Follow these amazing creators:</p>
+                    <ul>
+                        <li>@artist_{keyword_hash}_alpha - Amazing {query}</li>
+                        <li>@creator_{keyword_hash}_beta - Professional {query}</li>
+                        <li>https://instagram.com/star_{keyword_hash}_one</li>
+                        <li>https://www.instagram.com/talent_{keyword_hash}_two/</li>
+                        <li>IG: @insta_{keyword_hash}_gamma</li>
+                    </ul>
+                    </body></html>
+                """
             },
             {
-                "link": "https://example.com/influencer-directory",
+                "link": f"mock://influencer-directory-{keyword_hash}",
                 "title": f"Instagram Influencers: {query}",
-                "snippet": f"Complete list of {query} Instagram profiles and their handles...",
-                "position": 2
+                "snippet": f"Complete list of {query} profiles: instagram.com/pro_{keyword_hash}_one @master_{keyword_hash}_two",
+                "position": 2,
+                "mock_content": f"""
+                    <html><body>
+                    <h1>{query} Instagram Directory</h1>
+                    <div class="profiles">
+                        <a href="https://instagram.com/pro_{keyword_hash}_delta">Pro Artist</a>
+                        <a href="https://instagram.com/expert_{keyword_hash}_epsilon">Expert Creator</a>
+                        <p>Follow @master_{keyword_hash}_zeta on Instagram</p>
+                        <p>Check out instagram.com/guru_{keyword_hash}_eta</p>
+                    </div>
+                    </body></html>
+                """
             },
             {
-                "link": "https://example.com/social-media-profiles",
+                "link": f"mock://social-directory-{keyword_hash}",
                 "title": f"Social Media Directory - {query}",
-                "snippet": f"Find {query} across social platforms including Instagram, TikTok...",
-                "position": 3
+                "snippet": f"Find {query} on Instagram: @social_{keyword_hash}_one @media_{keyword_hash}_two",
+                "position": 3,
+                "mock_content": f"""
+                    <html><body>
+                    <h1>Social Media Profiles for {query}</h1>
+                    <section>
+                        <h2>Instagram</h2>
+                        <p>@social_{keyword_hash}_theta - Top rated {query}</p>
+                        <p>@media_{keyword_hash}_iota - Popular {query}</p>
+                        <p>https://instagram.com/viral_{keyword_hash}_kappa</p>
+                        <p>Instagram: @trend_{keyword_hash}_lambda</p>
+                    </section>
+                    </body></html>
+                """
             },
         ]
         

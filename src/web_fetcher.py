@@ -176,16 +176,20 @@ class WebFetcher:
         
         return True
     
-    def fetch_and_extract(self, url: str) -> List[Dict]:
+    def fetch_and_extract(self, url: str, mock_content: Optional[str] = None) -> List[Dict]:
         """
         Fetch a page and extract Instagram usernames.
         
         Args:
             url: URL to process
+            mock_content: Optional mock content for testing
             
         Returns:
             List of extracted username dictionaries
         """
+        if mock_content:
+            return self.extract_instagram_usernames(mock_content, url)
+        
         content = self.fetch_page(url)
         if content:
             return self.extract_instagram_usernames(content, url)
