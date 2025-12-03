@@ -1,0 +1,202 @@
+You are an expert full-stack engineer and AI-agent designer.
+Your task is to design and implement an automated system (agent) that, given a list of ~1000 keywords, collects 30–50 relevant Instagram usernames per keyword in a legal and scalable way, without violating Instagram’s Terms of Use or scraping protections.
+
+1. Goal
+
+Build a production-ready application that:
+
+Takes as input a list of keywords (e.g., “beatboxing artist”, “indie guitarist”, etc.).
+
+For each keyword, discovers 30–50 Instagram usernames of relevant creators/artists.
+
+Uses only legal and ToS-compliant methods, such as:
+
+Search engine APIs (Google/Bing/SerpAPI, etc.).
+
+Public web pages that list or embed Instagram profiles.
+
+Third-party APIs/services that explicitly support Instagram discovery (e.g., Apify actors, SocialData, Inflact, Data365, etc.), as long as they are compliant with their own ToS.
+
+Instagram Graph API, if possible, using a Business/Creator account and app credentials (no HTML scraping, no bypassing protections).
+
+Stores the result in a structured format: CSV and database (e.g., PostgreSQL or MongoDB), with schema:
+
+keyword
+
+instagram_username
+
+profile_url
+
+source_type (search_engine | third_party_api | graph_api | other)
+
+source_url_or_id
+
+relevance_score
+
+timestamp
+
+The system should be able to process ~1000 keywords efficiently and be designed so that it can scale to more.
+
+2. High-Level Architecture
+
+Propose, then implement, an architecture that includes:
+
+An “agent” or orchestrator component (can be implemented with plain code, LangChain, LangGraph, OpenAI Assistants, or similar):
+
+Given a keyword, generates multiple search strategies and tool calls.
+
+Calls tools/APIs in a loop until enough usernames (30–50) are collected or all strategies are exhausted.
+
+Cleans, deduplicates, and ranks usernames by relevance.
+
+A tool layer that includes:
+
+A search API tool (Google Custom Search Engine / SerpAPI / Bing Web Search, etc.) to find pages that mention Instagram accounts for that keyword.
+
+Optional third-party “Instagram discovery / hashtag” APIs that return public profiles related to a keyword/hashtag, ensuring they are used in a ToS-compliant manner.
+
+Optional Instagram Graph API integration (if you deem it useful and consistent with policies), for searching business/creator accounts by name/keyword, respecting all permissions and limitations.
+
+A storage layer (DB + CSV export).
+
+A backend runner:
+
+Command-line script or simple backend server that:
+
+Reads keywords from a CSV/JSON file.
+
+Dispatches them to the agent in batches.
+
+Handles retries, rate limits, and backoff on API limits.
+
+A minimal monitoring/logging mechanism (console + log file):
+
+Per keyword: how many usernames found, which sources were used.
+
+Errors, timeouts, and rate-limiting events.
+
+3. Data Collection Logic (Per Keyword)
+
+For each keyword K, implement the following logical steps:
+
+Generate a set of search queries derived from K, for example:
+
+"K instagram", "K instagram profile", "K instagram artist", "K creators", "K performers", etc.
+
+Use the search API tool to fetch top N results (configurable, e.g., 20–50 URLs).
+
+For each result page:
+
+Fetch the HTML content through a generic HTTP client or via a scraping platform that permits this.
+
+Extract all strings/links that look like Instagram profile URLs (e.g., https://www.instagram.com/<username>/) from those pages.
+
+Normalize them into instagram_username values.
+
+Optionally, for each keyword:
+
+Call compliant third-party APIs that perform “Instagram hashtag / profile discovery” and return profile usernames related to the keyword.
+
+If Instagram Graph API is configured, use it to search for public business/creator profiles relevant to the keyword.
+
+Combine candidates from all sources:
+
+Deduplicate by username.
+
+Optionally validate them by checking basic profile metadata through compliant APIs (e.g., bio, category) if available.
+
+Apply a simple relevance scoring:
+
+Match of keyword in username/full name/bio.
+
+Frequency of keyword in source pages.
+
+Ranking position of source pages.
+
+Select the top 30–50 usernames with highest relevance score.
+
+Insert them into the database and append them to an output CSV.
+
+Important:
+
+Do not instruct the program to directly scrape Instagram’s internal HTML pages or bypass anti-bot protections.
+
+The system should rely on search engines, public webpages, and APIs that explicitly allow this use.
+
+If an API/service’s terms do not allow extracting Instagram usernames, do not use it in the design.
+
+4. Tech Stack and Implementation Requirements
+
+Choose a sensible stack (you decide, but prefer common technologies). For example:
+
+Option A (Python):
+
+Python 3.x
+
+HTTP client (requests / httpx)
+
+Search API SDK (SerpAPI or similar)
+
+Database client (SQLAlchemy, psycopg2, or MongoDB driver)
+
+Optional LangChain or LangGraph for agent orchestration.
+
+Option B (Node.js):
+
+Node.js (latest LTS)
+
+Axios or fetch for HTTP
+
+Search API clients
+
+MongoDB / PostgreSQL client
+
+Optional LangChain.js for agent orchestration.
+
+Implementation requirements:
+
+Provide:
+
+A clear README with:
+
+Setup instructions
+
+Environment variables needed (API keys, DB URLs)
+
+How to run the pipeline for a sample keywords file
+
+Example .env.example file.
+
+Implement:
+
+Input: keywords.csv (column: keyword).
+
+Output:
+
+results.csv with columns: keyword, instagram_username, profile_url, source_type, source_url_or_id, relevance_score, created_at.
+
+Database table/collection with identical schema.
+
+Add:
+
+Rate limiting and retry logic for external APIs.
+
+Configurable batch size for keywords (e.g., 10–50 at a time).
+
+Simple progress logging.
+
+The agent/code should be modular:
+
+Easily extended with new sources/APIs.
+
+Clearly separated modules for:
+
+Search query generation
+
+Fetch & parse of web pages
+
+Third-party API calls
+
+Filtering and scoring
+
+Persistence layer.
